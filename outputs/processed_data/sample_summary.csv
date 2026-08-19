@@ -1,0 +1,8 @@
+measure,value
+Panel rows,2064
+Countries,48
+Year coverage,1980–2022
+Non-missing FDI per capita,2001
+FDI per capita <= 0,252
+FDI per capita <= -1 (excluded from log outcome),140
+Non-missing trade openness,1600

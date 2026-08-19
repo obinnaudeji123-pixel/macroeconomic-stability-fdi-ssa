@@ -33,6 +33,8 @@ This project combines **World Bank data, two-way fixed-effects econometrics, rep
 
 ## Interactive dashboard
 
+**[Launch the live interactive dashboard](https://obinnaokeyudeji.shinyapps.io/macroeconomic-stability-fdi-ssa/)**
+
 `ssa_app.R` provides a Shiny interface for viewing the regression results, selecting countries and variables, adjusting the year range, exploring country-level time series and downloading processed outputs.
 
 The dashboard is a presentation layer; the full analytical pipeline remains independently reproducible from the R scripts.

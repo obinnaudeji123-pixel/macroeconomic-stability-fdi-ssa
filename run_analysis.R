@@ -20,7 +20,7 @@ missing_packages <- required_packages[
 
 if (length(missing_packages) > 0) {
   message("Installing missing packages: ", paste(missing_packages, collapse = ", "))
-  install.packages(missing_packages)
+  install.packages(missing_packages, repos = "https://cloud.r-project.org")
 }
 
 # Create organised output folders.

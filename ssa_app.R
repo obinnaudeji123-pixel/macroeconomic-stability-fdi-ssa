@@ -26,7 +26,7 @@ missing_packages <- required_packages[
 ]
 
 if (length(missing_packages) > 0) {
-  install.packages(missing_packages)
+  install.packages(missing_packages, repos = "https://cloud.r-project.org")
 }
 
 library(shiny)
@@ -40,6 +40,7 @@ library(htmltools)
 
 panel_file <- "outputs/processed_data/ssa_panel_dataset.csv"
 table_file <- "outputs/tables/regression_results.html"
+robustness_file <- "outputs/tables/ihs_robustness_results.html"
 
 if (!file.exists(panel_file)) {
   stop(
@@ -50,6 +51,19 @@ if (!file.exists(panel_file)) {
     )
   )
 }
+
+if (!file.exists(table_file)) {
+  warning(
+    "The formatted regression table is missing. Run run_analysis.R before launching the app."
+  )
+}
+
+# Serve the standalone regression table as an iframe resource. This avoids
+# inserting a complete HTML document inside the dashboard's HTML document.
+shiny::addResourcePath(
+  "table-assets",
+  normalizePath("outputs/tables", mustWork = TRUE)
+)
 
 panel_data <- read_csv(
   panel_file,
@@ -154,6 +168,7 @@ ui <- page_navbar(
           tags$li("Country fixed effects"),
           tags$li("Year fixed effects"),
           tags$li("Standard errors clustered by country"),
+          tags$li("Dependent variable: log(1 + FDI per capita), defined where FDI per capita is greater than -1"),
           tags$li("Alternative volatility measures: absolute annual change, five-year range and five-year standard deviation")
         )
       ),
@@ -189,9 +204,15 @@ ui <- page_navbar(
       card_header("Fixed-effects regression table"),
 
       if (file.exists(table_file)) {
-        div(
-          style = "overflow-x: auto;",
-          includeHTML(table_file)
+        tags$iframe(
+          src = "table-assets/regression_results.html",
+          title = "Fixed-effects regression results",
+          style = paste(
+            "width: 100%;",
+            "height: 1120px;",
+            "border: 0;",
+            "background: white;"
+          )
         )
       } else {
         div(
@@ -204,12 +225,36 @@ ui <- page_navbar(
     card(
       card_header("Interpretation guide"),
       tags$ul(
-        tags$li("Coefficients show the estimated association with FDI per capita."),
+        tags$li(
+          "The dependent variable is log(1 + FDI per capita), defined for observations where FDI per capita is greater than -1."
+        ),
+        tags$li("Coefficients show conditional associations, not causal effects."),
         tags$li("Standard errors appear in parentheses."),
         tags$li("*** p < 0.01, ** p < 0.05, * p < 0.10."),
         tags$li("Country and year fixed effects are included."),
-        tags$li("Standard errors are clustered at the country level.")
-      )
+        tags$li("Standard errors are clustered at the country level."),
+        tags$li(
+          "IHS/asinh(FDI per capita) is a separate robustness check. ",
+          "The negative exchange-rate association remains statistically significant ",
+          "on the common sample, but loses conventional significance when IHS ",
+          "retains additional observations. Full-sample coefficient comparisons ",
+          "therefore reflect both transformation and sample composition."
+        )
+      ),
+      if (file.exists(robustness_file)) {
+        tags$a(
+          href = "table-assets/ihs_robustness_results.html",
+          target = "_blank",
+          rel = "noopener",
+          "Open the saved IHS robustness and common-sample report"
+        )
+      } else {
+        p(
+          "To generate the separate IHS report, run ",
+          tags$code("Rscript --vanilla diagnostics/compare_log1p_vs_ihs.R"),
+          " from the project root."
+        )
+      }
     )
   ),
 
@@ -229,11 +274,11 @@ ui <- page_navbar(
           inputId = "variable",
           label = "Choose a variable",
           choices = c(
-            "FDI per capita" = "fdi_pc",
-            "Inflation" = "inflation",
-            "Official exchange rate" = "exrate",
-            "Trade openness" = "trade_open",
-            "GDP per capita" = "gdp_pc"
+            "FDI per capita (current US$)" = "fdi_pc",
+            "Inflation (annual percentage rate)" = "inflation",
+            "Official exchange rate (LCU per US$, period average)" = "exrate",
+            "Trade openness (% of GDP)" = "trade_open",
+            "GDP per capita (constant 2015 US$)" = "gdp_pc"
           ),
           selected = "fdi_pc"
         ),
@@ -306,10 +351,10 @@ server <- function(input, output, session) {
 
   variable_labels <- c(
     "fdi_pc" = "FDI per capita (current US$)",
-    "inflation" = "Inflation (annual %)",
-    "exrate" = "Official exchange rate",
+    "inflation" = "Inflation (annual percentage rate)",
+    "exrate" = "Official exchange rate (LCU per US$, period average)",
     "trade_open" = "Trade openness (% of GDP)",
-    "gdp_pc" = "GDP per capita"
+    "gdp_pc" = "GDP per capita (constant 2015 US$)"
   )
 
   output$chart_title <- renderText({
@@ -362,11 +407,11 @@ server <- function(input, output, session) {
     selected_country_data() |>
       select(
         Year = year,
-        `FDI per capita` = fdi_pc,
-        Inflation = inflation,
-        `Exchange rate` = exrate,
-        `Trade openness` = trade_open,
-        `GDP per capita` = gdp_pc
+        `FDI per capita (current US$)` = fdi_pc,
+        `Inflation (annual percentage rate)` = inflation,
+        `Official exchange rate (LCU per US$, period average)` = exrate,
+        `Trade openness (% of GDP)` = trade_open,
+        `GDP per capita (constant 2015 US$)` = gdp_pc
       ) |>
       datatable(
         rownames = FALSE,
@@ -377,11 +422,11 @@ server <- function(input, output, session) {
       ) |>
       formatRound(
         columns = c(
-          "FDI per capita",
-          "Inflation",
-          "Exchange rate",
-          "Trade openness",
-          "GDP per capita"
+          "FDI per capita (current US$)",
+          "Inflation (annual percentage rate)",
+          "Official exchange rate (LCU per US$, period average)",
+          "Trade openness (% of GDP)",
+          "GDP per capita (constant 2015 US$)"
         ),
         digits = 3
       )

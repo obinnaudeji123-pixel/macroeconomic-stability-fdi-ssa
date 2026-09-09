@@ -45,6 +45,8 @@ The panel is not fully observed for every variable and every year. Regression sa
 
 The project keeps the original World Bank downloads in `data/` and performs the reshaping and variable construction in R.
 
+The macroeconomic and FDI source file reports a World Bank update date of **24 February 2026**, while the trade source file reports **13 July 2026**. These are source update dates; exact download dates were not recorded in the supplied files. The different update vintages do not by themselves invalidate their use in the combined panel.
+
 ---
 
 ## 3. Data preparation
@@ -92,10 +94,12 @@ log(1 + FDI per capita)
 implemented as:
 
 ```r
-log_fdi_pc = if_else(
-  !is.na(fdi_pc) & fdi_pc > -1,
-  log1p(fdi_pc),
-  NA_real_
+log_fdi_pc = log1p(
+  if_else(
+    !is.na(fdi_pc) & fdi_pc > -1,
+    fdi_pc,
+    NA_real_
+  )
 )
 ```
 
@@ -375,6 +379,12 @@ The primary specification retains the original `log(1 + FDI per capita)` outcome
 diagnostics/compare_log1p_vs_ihs.R
 ```
 
+The diagnostic can be run independently from the repository root and saves its complete report to:
+
+```text
+outputs/tables/ihs_robustness_results.html
+```
+
 ### IHS transformation
 
 The alternative outcome is:
@@ -401,7 +411,7 @@ The common-sample exercise is therefore treated as a diagnostic robustness check
 
 ### IHS scale sensitivity
 
-IHS is not invariant to arbitrary rescaling of the dependent variable, especially around zero. Diagnostic rescaling of FDI per capita showed that substantive IHS estimates can change when the same economic quantity is expressed in different numerical units.
+IHS is not invariant to arbitrary rescaling of the dependent variable, especially around zero. This project consistently expresses FDI per capita in current US dollars in both baseline and robustness models. No separate rescaling experiment is included in the reproducible workflow.
 
 For this reason, full-sample IHS is retained as a sensitivity analysis rather than promoted to the primary specification. The primary model and IHS analysis should both be interpreted with their respective limitations in mind.
 
@@ -435,6 +445,10 @@ outputs/tables/regression_results.html
 
 rather than replacing the analytical scripts.
 
+The dashboard identifies the regression dependent variable as `log(1 + FDI per capita)`, defined where FDI per capita is greater than `-1`, and displays the units of the underlying country-level series.
+
+Its interpretation guide distinguishes common-sample from full-available-sample IHS results and links to the saved robustness report when that report has been generated.
+
 The dashboard allows users to:
 
 - inspect the model table;
@@ -453,13 +467,29 @@ Changes to the analytical scripts should therefore be followed by rerunning `run
 
 The repository keeps the original World Bank CSV downloads locally.
 
-The project can be reproduced by:
+The five-stage baseline analysis can be reproduced by:
 
 1. opening the RStudio project file;
 2. running `run_analysis.R`;
 3. allowing the script to install any missing analysis packages;
 4. waiting for all five analytical scripts to execute; and
 5. launching `ssa_app.R` after the outputs have been regenerated.
+
+The command-line equivalent for the baseline workflow is:
+
+```bash
+Rscript --vanilla run_analysis.R
+```
+
+The IHS robustness workflow can be run independently with:
+
+```bash
+Rscript --vanilla diagnostics/compare_log1p_vs_ihs.R
+```
+
+It loads the saved processed panel when available, rebuilds it from the raw files when necessary, and saves the baseline, full-available-sample IHS and common-sample comparisons in one HTML report.
+
+The project was successfully reproduced from a clean R session with R 4.5.2, `tidyverse` 2.0.0, `slider` 0.3.3, `fixest` 0.14.1, `modelsummary` 2.6.0, `ggrepel` 0.9.8 and `gt` 1.3.0. Dashboard testing used `shiny` 1.14.0, `bslib` 0.10.0, `bsicons` 0.1.2, `DT` 0.34.0 and `htmltools` 0.5.9.
 
 The scripts are separated by function:
 

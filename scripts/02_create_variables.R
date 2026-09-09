@@ -17,10 +17,14 @@ wb_model <- wb_wide |>
 
     # Baseline dependent-variable transformation.
     # log(1 + x) is defined only when x > -1.
-    log_fdi_pc = if_else(
-      !is.na(fdi_pc) & fdi_pc > -1,
-      log1p(fdi_pc),
-      NA_real_
+    # Mask inadmissible values before applying log1p(). This preserves
+    # the exact fdi_pc > -1 sample while avoiding evaluation warnings.
+    log_fdi_pc = log1p(
+      if_else(
+        !is.na(fdi_pc) & fdi_pc > -1,
+        fdi_pc,
+        NA_real_
+      )
     ),
 
     # GDP per capita is in constant 2015 US$.

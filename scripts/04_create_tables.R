@@ -31,7 +31,12 @@ regression_table <- modelsummary(
   coef_map = coefficient_labels,
   estimate = "{estimate}{stars}",
   statistic = "({std.error})",
-  fmt = 3,
+  fmt = modelsummary::fmt_term(
+    abs_inflation_change = modelsummary::fmt_sprintf("%.4e"),
+    inflation_range5 = modelsummary::fmt_sprintf("%.4e"),
+    inflation_sd5 = modelsummary::fmt_sprintf("%.4e"),
+    default = 3
+  ),
   stars = c(
     "*" = 0.10,
     "**" = 0.05,
@@ -41,7 +46,7 @@ regression_table <- modelsummary(
     raw = c(
       "nobs",
       "r.squared",
-      "within.r.squared"
+      "r2.within"
     ),
     clean = c(
       "Observations",
@@ -66,7 +71,9 @@ regression_table <- gt::tab_source_note(
   data = regression_table,
   source_note = gt::md(
     paste0(
-      "**Notes:** Country and year fixed effects are included. ",
+      "**Notes:** The dependent variable is log(1 + FDI per capita), ",
+      "defined for observations where FDI per capita is greater than -1. ",
+      "Country and year fixed effects are included. ",
       "Standard errors are clustered at the country level and ",
       "reported in parentheses. Significance levels: ",
       "*** p < 0.01, ** p < 0.05, * p < 0.10."

@@ -4,3 +4,11 @@
 .Rproj.user/
 .DS_Store
 __MACOSX/
+.positai
+rsconnect/
+.Renviron
+.env
+.env.*
+.cache/
+Rplots.pdf
+*.log

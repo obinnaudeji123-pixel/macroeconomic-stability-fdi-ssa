@@ -32,8 +32,6 @@ These are **conditional associations, not causal effects**. The outcome transfor
 ## Explore the project
 
 - **Dashboard:** Select countries and variables, adjust the year range, explore time series, view regression results and download processed outputs.
-- **Baseline results:** [`outputs/tables/regression_results.html`](outputs/tables/regression_results.html).
-- **Sensitivity report:** [`outputs/tables/ihs_robustness_results.html`](outputs/tables/ihs_robustness_results.html).
 - **Technical documentation:** [`docs/methodology.md`](docs/methodology.md).
 
 The dashboard is a presentation layer; the analytical pipeline can be run independently from the R scripts.

@@ -1,132 +1,114 @@
-# Macroeconomic Stability and FDI in Sub-Saharan Africa
+# FDI & Macroeconomic Stability in Sub-Saharan Africa
 
-> **A reproducible panel-data analysis of how inflation and exchange-rate volatility relate to foreign direct investment across 48 Sub-Saharan African economies, 1980–2022.**
+**An interactive analytics project exploring investment flows across 48 economies, 1980–2022.**
 
-## Overview
+Built with World Bank data, two-way fixed-effects analysis and reproducible R workflows, this project examines how inflation and exchange-rate volatility relate to foreign direct investment (FDI) per capita. A live Shiny dashboard lets users explore the data, country trends and regression results.
 
-This project combines **World Bank data, two-way fixed-effects econometrics, reproducible R workflows and an interactive Shiny dashboard** to examine whether macroeconomic instability is associated with foreign direct investment (FDI) per capita in Sub-Saharan Africa.
+### [Explore the live dashboard →](https://obinnaokeyudeji.shinyapps.io/macroeconomic-stability-fdi-ssa/)
 
-**Research question:** How does macroeconomic stability, measured through inflation and exchange-rate volatility, relate to FDI per capita in Sub-Saharan Africa?
+**Workflow:** Data cleaning → volatility measures → panel modelling → robustness checks → visualisation and dashboard.
 
 ## Project at a glance
 
 | Component | Description |
 |---|---|
-| **Coverage** | 48 countries, 1980–2022 |
-| **Outcome** | `log(1 + FDI per capita)` in the primary specification |
-| **Core variables** | Inflation volatility and exchange-rate volatility |
+| **Coverage** | 48 Sub-Saharan African countries, 1980–2022 |
+| **Focus** | Inflation volatility, exchange-rate volatility and FDI per capita |
+| **Analysis** | Country and year fixed effects; standard errors clustered by country |
 | **Controls** | Trade openness and log GDP per capita |
-| **Estimator** | Country and year fixed effects |
-| **Inference** | Standard errors clustered by country |
-| **Volatility robustness** | Absolute annual change, five-year range, five-year standard deviation |
-| **Outcome sensitivity** | IHS transformation and common-sample comparison |
-| **Tools** | R, `fixest`, `tidyverse`, `ggplot2`, `modelsummary`, `gt`, Shiny |
+| **Validation** | Three volatility measures; IHS outcome sensitivity and common-sample comparisons |
+| **Outputs** | Live dashboard, regression tables, figures and processed datasets |
+| **Tools** | R, `fixest`, `tidyverse`, `ggplot2`, `modelsummary`, `gt` and Shiny |
 
 ## Key findings
 
-- **Exchange-rate volatility is negatively and statistically significantly associated with FDI per capita across all three volatility measures** in the primary specification: absolute annual change (`-0.343***`), five-year range (`-0.338**`) and five-year standard deviation (`-0.857**`).
-- **Inflation volatility is negative but not statistically significant** across the three corrected specifications.
-- **Log GDP per capita is positive and statistically significant at the 1% level** in all three models; trade openness is positive but not statistically significant.
-- The exchange-rate result also survives an **IHS transformation when the estimation sample is held constant**. When IHS is allowed to retain additional negative-FDI observations, however, the estimates weaken and lose statistical significance, indicating sensitivity to sample composition.
+- **Exchange-rate volatility is negatively associated with FDI per capita**, with statistically significant estimates across all three baseline volatility measures.
+- **Inflation volatility is negative but not statistically significant** across the three baseline specifications.
+- **GDP per capita is positively and statistically significantly associated with FDI per capita**; trade openness is positive but not statistically significant.
+- **Sample composition matters:** the exchange-rate finding remains significant with an IHS outcome on the same sample, but weakens and loses significance when additional negative-FDI observations are included.
 
-> **Interpretation:** These estimates are conditional associations, not causal effects. The project explicitly documents sensitivity to the treatment of economically meaningful negative net-FDI observations.
+These are **conditional associations, not causal effects**. The outcome transformation and treatment of negative net FDI affect how the results should be interpreted.
 
-## Interactive dashboard
+## Explore the project
 
-**[Launch the live interactive dashboard](https://obinnaokeyudeji.shinyapps.io/macroeconomic-stability-fdi-ssa/)**
+- **Dashboard:** Select countries and variables, adjust the year range, explore time series, view regression results and download processed outputs.
+- **Baseline results:** [`outputs/tables/regression_results.html`](outputs/tables/regression_results.html).
+- **Sensitivity report:** [`outputs/tables/ihs_robustness_results.html`](outputs/tables/ihs_robustness_results.html).
+- **Technical documentation:** [`docs/methodology.md`](docs/methodology.md).
 
-`ssa_app.R` provides a Shiny interface for viewing the regression results, selecting countries and variables, adjusting the year range, exploring country-level time series and downloading processed outputs.
+The dashboard is a presentation layer; the analytical pipeline can be run independently from the R scripts.
 
-The dashboard is a presentation layer; the full analytical pipeline remains independently reproducible from the R scripts.
+## Run locally
 
-The regression table and dashboard identify the baseline dependent variable as `log(1 + FDI per capita)`, defined for observations where FDI per capita is greater than `-1`.
+1. Clone or download the repository.
+2. Open `macroeconomic-stability-fdi-ssa.Rproj` in RStudio.
+3. Open `run_analysis.R` and click **Source** to rebuild the processed panel, baseline models, tables and figures.
+4. Open `ssa_app.R` and click **Run App** to launch the dashboard locally.
 
-## Methodology
+The scripts install missing packages from CRAN automatically, requiring internet access for installation. Raw data files are included, so no live World Bank API connection is required.
 
-Exchange-rate volatility is constructed from **annual log exchange-rate changes**, avoiding direct comparisons of raw local-currency-unit scales across countries. Inflation volatility is constructed from the annual inflation rate.
+<details>
+<summary><strong>Command-line instructions and sensitivity workflow</strong></summary>
 
-| Specification | Exchange-rate volatility | Inflation volatility |
+Run these commands from the repository root:
+
+```bash
+Rscript --vanilla run_analysis.R
+Rscript --vanilla diagnostics/compare_log1p_vs_ihs.R
+Rscript -e 'shiny::runApp("ssa_app.R")'
+```
+
+The IHS workflow can also be run by opening `diagnostics/compare_log1p_vs_ihs.R` in RStudio and clicking **Source**. It loads the processed panel when available and otherwise rebuilds it from the raw files. Its report separates baseline log1p models, full-available-sample IHS models and common-sample comparisons.
+
+</details>
+
+## Methodology and limitations
+
+The baseline outcome is `log(1 + FDI per capita)`, defined where FDI per capita is greater than `-1`. This excludes sufficiently negative net-FDI observations, which are economically meaningful. IHS sensitivity analysis and common-sample comparisons help distinguish transformation effects from changes in the estimation sample; IHS is also sensitive to outcome scaling in this dataset.
+
+Exchange-rate volatility is constructed from **annual log exchange-rate changes**, avoiding comparisons of raw local-currency-unit scales across countries. Inflation volatility is constructed from annual inflation rates.
+
+| Measure | Exchange-rate volatility | Inflation volatility |
 |---|---|---|
-| **Absolute annual change** | Absolute annual log change | Absolute annual change |
-| **Five-year range** | Range of annual log changes | Range of inflation rates |
-| **Five-year standard deviation** | SD of annual log changes | SD of inflation rates |
+| Absolute annual change | Absolute annual log change | Absolute annual change |
+| Five-year range | Range of annual log changes | Range of inflation rates |
+| Five-year standard deviation | SD of annual log changes | SD of inflation rates |
 
-The primary outcome uses `log(1 + FDI per capita)`, which excludes observations where FDI per capita is `<= -1`. Because negative net FDI is economically meaningful, the repository also contains an **IHS outcome sensitivity analysis** and a **common-sample diagnostic** to separate functional-form effects from sample-composition effects.
+Baseline exchange-rate coefficients are `-0.343` (significant at 1%), `-0.338` (5%) and `-0.857` (5%), respectively. These correspond to different volatility measures and should not be read as directly comparable effect sizes. Log GDP per capita is significant at 1% in all three baseline models.
 
-For the full technical discussion, see [`docs/methodology.md`](docs/methodology.md).
+See [`docs/methodology.md`](docs/methodology.md) for the full technical discussion. Future extensions could examine disinvestment episodes separately, test alternative outcome estimators and explore differences across countries or periods.
 
-## Project structure
+## Data provenance
+
+Source: **World Bank World Development Indicators**. The repository includes the raw CSV downloads used in the analysis.
+
+Source-file update dates are **24 February 2026** for the macroeconomic/FDI data and **13 July 2026** for trade data. These are source update dates, not download dates; exact download dates were not recorded.
+
+<details>
+<summary><strong>Repository structure</strong></summary>
 
 ```text
 macroeconomic-stability-fdi-ssa/
-├── .gitignore
 ├── README.md
 ├── run_analysis.R
 ├── ssa_app.R
 ├── macroeconomic-stability-fdi-ssa.Rproj
-├── data/
-│   ├── ssa_fdi_dataset.csv
-│   └── trade_data.csv
-├── scripts/
-│   ├── 01_import_and_clean.R
-│   ├── 02_create_variables.R
-│   ├── 03_run_models.R
-│   ├── 04_create_tables.R
-│   └── 05_create_graphs.R
-├── diagnostics/
-│   ├── README.md
-│   └── compare_log1p_vs_ihs.R
-├── docs/
-│   └── methodology.md
+├── data/                   # Raw World Bank CSV files
+├── scripts/                # Import, variables, models, tables and graphs
+├── diagnostics/            # IHS and common-sample sensitivity workflow
+├── docs/methodology.md     # Technical documentation
 └── outputs/
     ├── tables/
-    │   ├── regression_results.html
-    │   └── ihs_robustness_results.html
     ├── figures/
-    │   ├── exchange_rate_volatility_fdi.png
-    │   └── inflation_volatility_fdi.png
     └── processed_data/
-        ├── ssa_panel_dataset.csv
-        └── sample_summary.csv
 ```
 
-## Run the project
+</details>
 
-### Baseline analysis
+<details>
+<summary><strong>Tested software environment</strong></summary>
 
-1. Clone or download the repository.
-2. Open `macroeconomic-stability-fdi-ssa.Rproj` in RStudio.
-3. Open `run_analysis.R` and click **Source**.
-
-The command-line equivalent, run from the repository root, is:
-
-```bash
-Rscript --vanilla run_analysis.R
-```
-
-This rebuilds the processed panel, estimates all three baseline fixed-effects specifications, and recreates the regression table and figures.
-
-### IHS robustness analysis
-
-The IHS analysis is an independently executable robustness workflow. From RStudio, open `diagnostics/compare_log1p_vs_ihs.R` and click **Source**, or run:
-
-```bash
-Rscript --vanilla diagnostics/compare_log1p_vs_ihs.R
-```
-
-The script loads `outputs/processed_data/ssa_panel_dataset.csv` when it exists and otherwise rebuilds the processed panel from the raw files. It saves one complete report to [`outputs/tables/ihs_robustness_results.html`](outputs/tables/ihs_robustness_results.html). The report separates the log1p baseline, full-available-sample IHS models and common-sample comparisons.
-
-### Dashboard
-
-After running the baseline analysis, open `ssa_app.R` in RStudio and click **Run App**, or run:
-
-```bash
-Rscript -e 'shiny::runApp("ssa_app.R")'
-```
-
-## Tested software environment
-
-The project was successfully reproduced from a clean R session with R 4.5.2 and these principal package versions:
+Successfully reproduced from a clean R session using **R 4.5.2**, with the following principal package versions:
 
 | Package | Version |
 |---|---:|
@@ -142,18 +124,10 @@ The project was successfully reproduced from a clean R session with R 4.5.2 and 
 | `DT` | 0.34.0 |
 | `htmltools` | 0.5.9 |
 
-The scripts install missing packages from CRAN automatically (internet access is needed only for installation). Recording the tested versions makes the reproducible environment explicit; compatible later versions may also run the project.
+These are the tested versions; compatible later versions may also run the project.
 
-## Data
-
-Source: **World Bank World Development Indicators**. The repository includes the raw CSV downloads required to reproduce the analysis without a live API connection.
-
-The macroeconomic and FDI source file reports a World Bank update date of **24 February 2026**. The trade source file reports an update date of **13 July 2026**. These are source update dates; exact download dates were not recorded in the supplied files. The different update vintages do not by themselves invalidate their use in the combined panel.
-
-## Limitations and future extensions
-
-The primary log-based outcome excludes sufficiently negative FDI-per-capita observations, while IHS retains them but is sensitive to outcome scaling in this dataset. Future extensions could examine negative-FDI/disinvestment episodes separately, test additional outcome estimators and investigate heterogeneous effects across countries or periods.
+</details>
 
 ## Author
 
-**Obinna Okey-Udeji**  
+**Obinna Okey-Udeji**
